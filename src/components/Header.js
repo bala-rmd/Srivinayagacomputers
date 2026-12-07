@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { Zap, Search, Phone } from "lucide-react";
+import { Search, Phone } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Navigation from "./Navigation";
 
@@ -26,7 +26,7 @@ function Header() {
 
           <Link to="/" className="logo">
             <span className="logo-icon">
-              <Zap size={22} />
+              <img src="/images/logo.jpg" alt="Sri Vinayaga Computers logo" />
             </span>
             <span>
               SRI VINAYAGA

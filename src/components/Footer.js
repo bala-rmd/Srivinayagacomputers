@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Phone, Mail, Zap } from "lucide-react";
+import { MapPin, Phone, Mail } from "lucide-react";
 
 function Footer() {
   return (
@@ -9,7 +9,9 @@ function Footer() {
 
         <div className="footer-brand">
           <h2>
-            <Zap size={22} />
+            <span className="footer-logo-icon">
+              <img src="/images/logo.jpg" alt="Sri Vinayaga Computers logo" />
+            </span>
             SRI VINAYAGA COMPUTERS
           </h2>
 
