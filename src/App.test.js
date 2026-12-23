@@ -98,6 +98,28 @@ describe("Public Products page", () => {
     });
     expect(productsApi.fetchProducts).toHaveBeenCalledTimes(2);
   });
+
+  test("hides Enquire button for out-of-stock products", async () => {
+    productsApi.fetchProducts.mockResolvedValueOnce([
+      {
+        ...sampleProducts[0],
+        available: false
+      }
+    ]);
+
+    render(<Products />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Gaming Desktop")).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole("button", { name: /Enquire/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByAltText("Gaming Desktop").closest(".product-image")
+    ).toHaveClass("out-of-stock");
+  });
 });
 
 describe("Admin page", () => {
@@ -146,5 +168,43 @@ describe("Admin page", () => {
       );
     });
     expect(await screen.findByText("Wireless Mouse")).toBeInTheDocument();
+  });
+
+  test("replaces delete button with out-of-stock toggle and marks image out of stock", async () => {
+    productsApi.verifyAdminToken.mockResolvedValue({ ok: true, role: "admin" });
+    productsApi.updateProduct.mockResolvedValue({
+      ...sampleProducts[0],
+      available: false
+    });
+    sessionStorage.setItem("svc_admin_token", "admin-jwt-token");
+
+    render(<Admin />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Gaming Desktop")).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole("button", { name: /Delete Gaming Desktop/i })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Mark Gaming Desktop out of stock/i })
+    );
+
+    await waitFor(() => {
+      expect(productsApi.updateProduct).toHaveBeenCalledWith(
+        "1",
+        { available: false },
+        "admin-jwt-token"
+      );
+      expect(
+        screen.getByAltText("Gaming Desktop").closest(".product-image")
+      ).toHaveClass("out-of-stock");
+    });
+
+    expect(
+      screen.getByRole("button", { name: /Mark Gaming Desktop in stock/i })
+    ).toBeInTheDocument();
   });
 });

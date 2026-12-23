@@ -46,9 +46,9 @@ function verifyToken(token) {
     const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
     return Boolean(
       payload &&
-        payload.role === "admin" &&
-        typeof payload.exp === "number" &&
-        payload.exp > Date.now()
+      payload.role === "admin" &&
+      typeof payload.exp === "number" &&
+      payload.exp > Date.now()
     );
   } catch {
     return false;

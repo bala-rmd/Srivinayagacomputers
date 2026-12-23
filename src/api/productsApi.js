@@ -3,19 +3,10 @@ function getApiBaseUrl() {
     return process.env.REACT_APP_API_URL.replace(/\/+$/, "");
   }
 
-  if (
-    typeof window !== "undefined" &&
-    window.location &&
-    window.location.hostname &&
-    window.location.protocol.startsWith("http")
-  ) {
-    if (window.location.port === "5000") {
-      return "";
-    }
-    return `${window.location.protocol}//${window.location.hostname}:5000`;
-  }
-
-  return "http://localhost:5000";
+  // Use same-origin relative URLs:
+  // - In dev (port 3000), CRA's proxy in package.json forwards /api to port 5000.
+  // - In production, Express serves both the React build and /api from one origin.
+  return "";
 }
 
 const API_BASE_URL = getApiBaseUrl();
@@ -37,7 +28,7 @@ async function request(path, options = {}) {
       throw err;
     }
     throw new Error(
-      `Unable to reach the backend server at ${API_BASE_URL || window.location.origin}. Make sure the backend is running on port 5000.`
+      `Unable to reach the backend server at ${API_BASE_URL || window.location.origin}. Make sure the server is running.`
     );
   }
 

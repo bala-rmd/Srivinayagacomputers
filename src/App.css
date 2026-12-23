@@ -969,6 +969,16 @@
     font-size: 7px;
   }
 
+  .products-section .product-stock-toggle-btn {
+    padding: 5px 6px;
+    font-size: 7.5px;
+    gap: 3px;
+  }
+
+  .products-section .product-stock-toggle-btn span {
+    display: none;
+  }
+
   .product-toolbar {
     flex-direction: column;
     gap: 14px;
@@ -1447,12 +1457,18 @@
 
 .product-image {
   position: relative;
+  overflow: hidden;
+}
+
+.product-image.out-of-stock img {
+  filter: grayscale(100%) brightness(0.6);
 }
 
 .product-stock-badge {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 2;
   padding: 4px 9px;
   border-radius: 20px;
   font-size: 9px;
@@ -1485,21 +1501,46 @@
   color: #7ee2b8;
 }
 
+.product-stock-text.out-of-stock {
+  color: #ff9a9a;
+}
+
 .product-card-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.product-bottom .product-delete-btn {
+.product-bottom .product-stock-toggle-btn {
+  padding: 7px 10px;
+  font-size: 9px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.product-bottom .product-stock-toggle-btn.mark-out {
   background: rgba(255, 85, 85, 0.16);
   color: #ff8e8e;
   border: 1px solid rgba(255, 85, 85, 0.35);
-  padding: 8px;
 }
 
-.product-bottom .product-delete-btn:hover {
+.product-bottom .product-stock-toggle-btn.mark-out:hover {
   background: rgba(255, 85, 85, 0.3);
+}
+
+.product-bottom .product-stock-toggle-btn.mark-in {
+  background: rgba(126, 226, 184, 0.16);
+  color: #7ee2b8;
+  border: 1px solid rgba(126, 226, 184, 0.35);
+}
+
+.product-bottom .product-stock-toggle-btn.mark-in:hover {
+  background: rgba(126, 226, 184, 0.28);
+}
+
+.product-bottom .product-stock-toggle-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ADD PRODUCT MODAL */

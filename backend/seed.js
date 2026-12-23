@@ -213,14 +213,38 @@ const seedDatabase = async () => {
   try {
     await connectDB();
     const existingCount = await Product.countDocuments();
+    const addMissing = process.argv.includes("--missing");
+    const forceReseed = process.argv.includes("--force");
 
-    if (existingCount > 0 && !process.argv.includes("--force")) {
-      console.log(`Database already has ${existingCount} products. Pass --force to reseed.`);
+    if (addMissing && !forceReseed) {
+      const existing = await Product.find({}, { name: 1 }).lean();
+      const existingNames = new Set(
+        existing.map((item) => String(item.name || "").trim().toLowerCase())
+      );
+      const missingProducts = seedProducts.filter(
+        (item) => !existingNames.has(item.name.trim().toLowerCase())
+      );
+
+      if (missingProducts.length === 0) {
+        console.log("All seed products already exist in the database.");
+      } else {
+        const inserted = await Product.insertMany(missingProducts);
+        console.log(`Added ${inserted.length} missing seed products successfully.`);
+      }
+
       await mongoose.connection.close();
       return;
     }
 
-    if (process.argv.includes("--force")) {
+    if (existingCount > 0 && !forceReseed) {
+      console.log(
+        `Database already has ${existingCount} products. Pass --missing to add missing seed products, or --force to reseed.`
+      );
+      await mongoose.connection.close();
+      return;
+    }
+
+    if (forceReseed) {
       await Product.deleteMany({});
     }
 

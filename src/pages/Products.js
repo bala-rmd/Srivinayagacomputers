@@ -177,7 +177,7 @@ function Products() {
 
                 return (
                   <div className="product-card" key={productId}>
-                    <div className="product-image">
+                    <div className={`product-image${!isAvailable ? " out-of-stock" : ""}`}>
                       <img
                         src={product.image || FALLBACK_IMAGE}
                         alt={product.name}
@@ -198,12 +198,18 @@ function Products() {
                     <div className="product-details">
                       <div className="product-meta-row">
                         <span>{product.category}</span>
-                        {typeof product.stock === "number" &&
+                        {!isAvailable ? (
+                          <span className="product-stock-text out-of-stock">
+                            Out of Stock
+                          </span>
+                        ) : (
+                          typeof product.stock === "number" &&
                           product.stock > 0 && (
                             <span className="product-stock-text">
                               {product.stock} in stock
                             </span>
-                          )}
+                          )
+                        )}
                       </div>
 
                       <h3>{product.name}</h3>
@@ -215,13 +221,15 @@ function Products() {
                       <div className="product-bottom">
                         <strong>{formatPrice(product.price)}</strong>
 
-                        <button
-                          type="button"
-                          onClick={() => enquiry(product)}
-                        >
-                          <MessageCircle size={15} />
-                          Enquire
-                        </button>
+                        {isAvailable && (
+                          <button
+                            type="button"
+                            onClick={() => enquiry(product)}
+                          >
+                            <MessageCircle size={15} />
+                            Enquire
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

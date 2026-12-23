@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Lock,
   Plus,
-  Trash2,
+  Ban,
+  CheckCircle,
   Pencil,
   LogOut,
   RefreshCw,
@@ -14,8 +15,7 @@ import {
   verifyAdminToken,
   fetchProducts,
   createProduct,
-  updateProduct,
-  deleteProduct
+  updateProduct
 } from "../api/productsApi";
 import {
   DEFAULT_CATEGORIES,
@@ -60,7 +60,7 @@ function Admin() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [deletingId, setDeletingId] = useState("");
+  const [togglingStockId, setTogglingStockId] = useState("");
 
   const handleLogout = useCallback((message = "") => {
     sessionStorage.removeItem(ADMIN_TOKEN_KEY);
@@ -226,24 +226,28 @@ function Admin() {
     }
   };
 
-  const handleDeleteProduct = async (product) => {
+  const handleToggleStock = async (product) => {
     const id = product._id || product.id;
     if (!id) {
       return;
     }
 
-    setDeletingId(id);
+    const nextAvailable = product.available === false;
+    setTogglingStockId(id);
+    setError("");
     try {
-      await deleteProduct(id, token);
-      setProducts((prev) => prev.filter((item) => (item._id || item.id) !== id));
+      const updated = await updateProduct(id, { available: nextAvailable }, token);
+      setProducts((prev) =>
+        prev.map((item) => ((item._id || item.id) === id ? updated : item))
+      );
     } catch (err) {
       if (err.status === 401) {
         handleLogout("Admin session expired. Please sign in again.");
         return;
       }
-      setError(err.message || "Failed to delete product.");
+      setError(err.message || "Failed to update stock status.");
     } finally {
-      setDeletingId("");
+      setTogglingStockId("");
     }
   };
 
@@ -293,7 +297,7 @@ function Admin() {
           <h1>
             Store <em>Management.</em>
           </h1>
-          <p>Sign in with your admin password to add, edit, or delete products.</p>
+          <p>Sign in with your admin password to add, edit, or update product stock status.</p>
         </section>
 
         <section className="admin-auth-section">
@@ -338,7 +342,7 @@ function Admin() {
         <h1>
           Manage <em>Products.</em>
         </h1>
-        <p>Add, edit, or delete products stored in MongoDB.</p>
+        <p>Add, edit, or mark products in or out of stock.</p>
       </section>
 
       <section className="products-section">
@@ -409,7 +413,7 @@ function Admin() {
 
               return (
                 <div className="product-card" key={productId}>
-                  <div className="product-image">
+                  <div className={`product-image${!isAvailable ? " out-of-stock" : ""}`}>
                     <img
                       src={product.image || FALLBACK_IMAGE}
                       alt={product.name}
@@ -430,8 +434,12 @@ function Admin() {
                   <div className="product-details">
                     <div className="product-meta-row">
                       <span>{product.category}</span>
-                      <span className="product-stock-text">
-                        Stock: {product.stock ?? 0}
+                      <span
+                        className={`product-stock-text${!isAvailable ? " out-of-stock" : ""}`}
+                      >
+                        {isAvailable
+                          ? `Stock: ${product.stock ?? 0}`
+                          : "Out of Stock"}
                       </span>
                     </div>
 
@@ -448,18 +456,37 @@ function Admin() {
                           className="product-edit-btn"
                           onClick={() => openEditModal(product)}
                           aria-label={`Edit ${product.name}`}
+                          title="Edit product"
                         >
                           <Pencil size={14} />
                         </button>
 
                         <button
                           type="button"
-                          className="product-delete-btn"
-                          disabled={deletingId === productId}
-                          onClick={() => handleDeleteProduct(product)}
-                          aria-label={`Delete ${product.name}`}
+                          className={`product-stock-toggle-btn ${
+                            isAvailable ? "mark-out" : "mark-in"
+                          }`}
+                          disabled={togglingStockId === productId}
+                          onClick={() => handleToggleStock(product)}
+                          aria-label={
+                            isAvailable
+                              ? `Mark ${product.name} out of stock`
+                              : `Mark ${product.name} in stock`
+                          }
+                          title={
+                            isAvailable
+                              ? "Mark Out of Stock"
+                              : "Mark In Stock"
+                          }
                         >
-                          <Trash2 size={14} />
+                          {isAvailable ? (
+                            <Ban size={14} />
+                          ) : (
+                            <CheckCircle size={14} />
+                          )}
+                          <span>
+                            {isAvailable ? "Out of Stock" : "In Stock"}
+                          </span>
                         </button>
                       </div>
                     </div>
